@@ -1118,8 +1118,7 @@ html.js-gsap .stack-wrapper .layer img{
   background-size:100% auto;
 }
 
-/* 2. Continuous physical paper-tooth & fold-light layer OVER the entire page
-      Unifies margins, ink, and photos as one sheet without whitewash or jadedness */
+/* 2. Continuous physical paper-tooth & fold-light layer OVER the entire page */
 .grid-container::after{
   content:"";
   position:absolute;
@@ -1135,7 +1134,11 @@ html.js-gsap .stack-wrapper .layer img{
   opacity:0.34;
 }
 
-/* 3. Rich, punchy pigment ink + subtle letterpress deboss highlight catch */
+/* 3. Mobile (< 768px): Dark-on-light ink vs. Reversed light-on-dark ink */
+#header-left{
+  filter:url(#ink-bleed-reversed);
+}
+
 .header-subtitle,
 #detail,
 .cuboid-caption,
@@ -1144,29 +1147,20 @@ html.js-gsap .stack-wrapper .layer img{
 .art-info-btn{
   mix-blend-mode:multiply;
   opacity:1;
-  filter:url(#ink-bleed) saturate(1.14) contrast(1.06);
+  filter:url(#ink-bleed-mobile) saturate(1.14) contrast(1.06);
   text-shadow:0 0.5px 0 rgba(255, 255, 255, 0.5);
-}
-
-@media (min-width:768px){
-  #header-left{
-    mix-blend-mode:multiply;
-    opacity:1;
-    filter:url(#ink-bleed) saturate(1.12) contrast(1.05);
-    text-shadow:0 0.5px 0 rgba(255, 255, 255, 0.55);
-  }
 }
 
 .question{
   opacity:1;
-  filter:url(#ink-bleed) saturate(1.14) contrast(1.06);
+  filter:url(#ink-bleed-mobile) saturate(1.14) contrast(1.06);
 }
 
-/* 4. Vibrant, rich photographic plates + crisp 1px tipped-in print edge */
+/* 4. Mobile photos: Clean plate (paper tooth overlays via .grid-container::after) */
 .image1,
 .stack-wrapper .layer img,
 .closeup-container > img{
-  filter:url(#ink-bleed) contrast(1.06) saturate(1.1);
+  filter:contrast(1.05) saturate(1.08);
 }
 
 .hero-face,
@@ -1175,7 +1169,7 @@ html.js-gsap .stack-wrapper .layer img{
   outline-offset:-1px;
 }
 
-/* 5. Translucent vellum / archival plate finish on info & closeup panels */
+/* 5. Translucent vellum / archival plate finish on info & closeup panels (Mobile) */
 .art-info-box,
 .closeup-text{
   background:color-mix(in srgb, var(--blue) 93%, transparent);
@@ -1183,10 +1177,53 @@ html.js-gsap .stack-wrapper .layer img{
   -webkit-backdrop-filter:blur(2px);
   outline:1px solid color-mix(in srgb, var(--paper) 20%, transparent);
   outline-offset:-1px;
-  filter:url(#ink-bleed) saturate(1.1) contrast(1.04);
+  filter:url(#ink-bleed-reversed) saturate(1.1) contrast(1.04);
 }
 
-.closeup-text p,
 .closeup-credits span{
-  filter:url(#ink-bleed);
+  filter:url(#ink-bleed-reversed);
 }
+
+/* 6. Tablet & Desktop (>= 768px): 100% UNTOUCHED ORIGINAL RENDITION */
+@media (min-width:768px){
+  #header-left{
+    mix-blend-mode:multiply;
+    opacity:1;
+    filter:url(#ink-bleed) saturate(1.12) contrast(1.05);
+    text-shadow:0 0.5px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .header-subtitle,
+  #detail,
+  .cuboid-caption,
+  .bio-text,
+  .reading-block,
+  .art-info-btn{
+    mix-blend-mode:multiply;
+    opacity:1;
+    filter:url(#ink-bleed) saturate(1.14) contrast(1.06);
+    text-shadow:0 0.5px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .question{
+    opacity:1;
+    filter:url(#ink-bleed) saturate(1.14) contrast(1.06);
+  }
+
+  .image1,
+  .stack-wrapper .layer img,
+  .closeup-container > img{
+    filter:url(#ink-bleed) contrast(1.06) saturate(1.1);
+  }
+
+  .art-info-box,
+  .closeup-text{
+    filter:url(#ink-bleed) saturate(1.1) contrast(1.04);
+  }
+
+  .closeup-text p,
+  .closeup-credits span{
+    filter:url(#ink-bleed);
+  }
+}
+
