@@ -26,6 +26,26 @@
     <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.28 1.08" result="fiberPores"/>
     <feComposite in="wickedEdge" in2="fiberPores" operator="in"/>
   </filter>
+
+  <!-- MOBILE DARK-ON-LIGHT INK: Keeps exact paper bleed & pores -->
+  <filter id="ink-bleed-mobile" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed="7" result="paperTooth"/>
+    <feMorphology in="SourceGraphic" operator="dilate" radius="0.15" result="spread"/>
+    <feGaussianBlur in="spread" stdDeviation="0.23" result="softInk"/>
+    <feDisplacementMap in="softInk" in2="paperTooth" scale="0.88" xChannelSelector="R" yChannelSelector="G" result="wickedEdge"/>
+    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.22 1.08" result="fiberPores"/>
+    <feComposite in="wickedEdge" in2="fiberPores" operator="in"/>
+  </filter>
+
+  <!-- MOBILE LIGHT-ON-DARK (REVERSED) INK: Same fiber bleed & pores without white stroke swelling -->
+  <filter id="ink-bleed-reversed" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed="7" result="paperTooth"/>
+    <feGaussianBlur in="SourceGraphic" stdDeviation="0.18" result="softInk"/>
+    <feDisplacementMap in="softInk" in2="paperTooth" scale="0.82" xChannelSelector="R" yChannelSelector="G" result="wickedEdge"/>
+    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.18 1.08" result="fiberPores"/>
+    <feComposite in="wickedEdge" in2="fiberPores" operator="in"/>
+  </filter>
+
 </svg>
 
 <div class="grid-container">
