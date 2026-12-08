@@ -147,7 +147,7 @@ body{
   grid-row:1;
   align-self:stretch;
   position:relative;
-  z-index:2;
+  z-index:92;
   margin-bottom:var(--header-gap);
   pointer-events:none;
 }
@@ -221,7 +221,7 @@ body{
   grid-column:full-start / full-end;
   grid-row:1;
   position:relative;
-  z-index:1;
+  z-index:91;
   align-self:start;
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -636,6 +636,7 @@ body{
   grid-column:full-start / full-end;
   grid-row:4;
   position:relative;
+  z-index:91;
   display:flex;
   flex-direction:column;
   margin-top:calc(var(--space-section) + clamp(1rem, 3vw, 1.75rem));
@@ -796,6 +797,7 @@ body{
   /* ---------- Header: two tracks, left/right ---------- */
   .box-header{
     grid-column:content-start / content-end;
+    z-index:2;
     align-self:start;
     display:grid;
     grid-template-columns:auto minmax(0,1fr);
@@ -1147,7 +1149,7 @@ html.js-gsap .g4-unified-img{
   background-size:100% auto;
 }
 
-/* 2. Paper tooth and fold light over the printed page, below the image deck */
+/* 2. Paper tooth and fold light sit below the photographs */
 .grid-container::after{
   content:"";
   position:absolute;
@@ -1185,18 +1187,7 @@ html.js-gsap .g4-unified-img{
   filter:url(#ink-bleed-mobile) saturate(1.14) contrast(1.06);
 }
 
-/* 4. Mobile photos: the paper layer supplies the grain */
-.image1,
-.closeup-container > img{
-  filter:contrast(1.05) saturate(1.08);
-}
-
-.hero-face{
-  outline:1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  outline-offset:-1px;
-}
-
-/* 5. Translucent vellum / archival plate finish on info & closeup panels (Mobile) */
+/* 4. Translucent vellum / archival plate finish on info & closeup panels (Mobile) */
 .art-info-box,
 .closeup-text{
   backdrop-filter:blur(2px);
@@ -1234,7 +1225,7 @@ html.js-gsap .g4-unified-img{
   filter:url(#ink-bleed-reversed);
 }
 
-/* 6. Tablet & Desktop (>= 768px): stronger paper texture and ink finish */
+/* 5. Tablet & Desktop (>= 768px): stronger paper texture and ink finish */
 @media (min-width:768px){
   .grid-container::after{
     opacity:0.55;
@@ -1262,11 +1253,6 @@ html.js-gsap .g4-unified-img{
   .question{
     opacity:1;
     filter:url(#ink-bleed) saturate(1.14) contrast(1.06);
-  }
-
-  .image1,
-    .closeup-container > img{
-    filter:url(#ink-bleed) contrast(1.06) saturate(1.1);
   }
 
   .art-info-box{
