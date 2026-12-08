@@ -713,10 +713,11 @@ body{
 }
 
 @media (min-width:768px), (hover: hover){
-  .closeup-text:hover{
-    background-color:var(--blue);
-  }
-}
+.closeup-text:hover,
+.closeup-text:active{
+  background-color:var(--blue);
+}}
+
 
 .closeup-credits{
   position:relative;
@@ -1082,12 +1083,17 @@ html.js-gsap .g4-unified-img{
 }
 
 @media (min-width:768px), (hover: hover){
-  .header-subtitle:hover{
+  .header-subtitle:hover,
+  .header-subtitle:active{
     background-color:var(--ink);
-    box-shadow:0 0 0 .2em var(--ink);
+    box-shadow:0 0 0 .4em var(--ink);
     color:var(--paper);
+    mix-blend-mode:normal;
+    width:fit-content;
   }
 }
+
+
 
 @media (min-width:768px){
   #detail span{
