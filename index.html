@@ -22,10 +22,10 @@
     <feGaussianBlur in="spread" stdDeviation="0.32" result="softInk"/>
     
     <!-- 2. Irregular fiber wicking along glyph perimeter (low scale = zero letter warping) -->
-    <feDisplacementMap in="softInk" in2="paperTooth" scale="0.95" xChannelSelector="R" yChannelSelector="G" result="wickedEdge"/>
+    <feDisplacementMap in="softInk" in2="paperTooth" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="wickedEdge"/>
     
     <!-- 3. Subtle paper-tooth pinholes inside solid ink fills -->
-    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.28 1.08" result="fiberPores"/>
+    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.78 1.30" result="fiberPores"/>
     <feComposite in="wickedEdge" in2="fiberPores" operator="in"/>
   </filter>
 
@@ -35,7 +35,7 @@
     <feMorphology in="SourceGraphic" operator="dilate" radius="0.15" result="spread"/>
     <feGaussianBlur in="spread" stdDeviation="0.23" result="softInk"/>
     <feDisplacementMap in="softInk" in2="paperTooth" scale="0.88" xChannelSelector="R" yChannelSelector="G" result="wickedEdge"/>
-    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.22 1.08" result="fiberPores"/>
+    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.48 1.19" result="fiberPores"/>
     <feComposite in="wickedEdge" in2="fiberPores" operator="in"/>
   </filter>
 
@@ -44,11 +44,22 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed="7" result="paperTooth"/>
     <feGaussianBlur in="SourceGraphic" stdDeviation="0.18" result="softInk"/>
     <feDisplacementMap in="softInk" in2="paperTooth" scale="0.82" xChannelSelector="R" yChannelSelector="G" result="wickedEdge"/>
-    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.18 1.08" result="fiberPores"/>
+    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.48 1.20" result="fiberPores"/>
     <feComposite in="wickedEdge" in2="fiberPores" operator="in"/>
   </filter>
 
+  <filter id="caption-edge" x="-3%" y="-5%" width="106%" height="110%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.24" numOctaves="3" seed="11" result="edgeGrain"/>
+    <feDisplacementMap in="SourceGraphic" in2="edgeGrain" scale="1.65" xChannelSelector="R" yChannelSelector="G" result="printedSurface"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed="7" result="paperTooth"/>
+    <feColorMatrix in="paperTooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.55 1.18" result="fiberPores"/>
+    <feComposite in="printedSurface" in2="fiberPores" operator="in"/>
+  </filter>
 
+  <filter id="credits-edge" x="-3%" y="-35%" width="106%" height="170%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.16 0.24" numOctaves="3" seed="11" result="edgeGrain"/>
+    <feDisplacementMap in="SourceGraphic" in2="edgeGrain" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
 </svg>
 
 
