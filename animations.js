@@ -39,6 +39,7 @@
     let anims = [];            /* [cuboid, cap-1, cap-2, cap-3] */
     let lastW = 0;
     let isVisible = true;
+    let imagesReady = false;
 
     const CLOCK = {
       duration: 6000,
@@ -66,7 +67,7 @@
     const setPlaying = (on) => anims.forEach((a) => (on ? a.play() : a.pause()));
 
     const syncGeometry = () => {
-      if (motion.matches) return;
+      if (motion.matches || !imagesReady) return;
       const w = heroClip.getBoundingClientRect().width;
       if (!w || Math.abs(w - lastW) < 0.25) return;
       lastW = w;
@@ -110,6 +111,18 @@
 
     applyMotion();
 
+    faceFront.querySelector('img').decode()
+      .then(() => Promise.all([...heroPivot.querySelectorAll('img[data-src]')].map((image) => {
+        image.src = image.dataset.src;
+        return image.decode();
+      })))
+      .then(() => {
+        imagesReady = true;
+        document.documentElement.classList.add('is-hero-ready');
+        syncGeometry();
+      })
+      .catch(() => {}); // Keep the front face still if an image fails.
+
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => {
         requestAnimationFrame(syncGeometry);
@@ -140,6 +153,9 @@
   const frame = stage && stage.querySelector('.closeup-container');
   if (!stage || !frame) return;
 
+  const closeupImage = frame.querySelector('img');
+  closeupImage?.decode().then(() => frame.classList.add('is-image-ready')).catch(() => {});
+
   const MAX_LIFT = 3.5;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -163,7 +179,7 @@
   };
 
   stage.addEventListener('pointermove', (e) => {
-    if (reduce.matches || e.pointerType === 'touch') return;
+    if (reduce.matches || e.pointerType === 'touch' || !frame.classList.contains('is-image-ready')) return;
     const r = frame.getBoundingClientRect();
     if (!r.height) return;
     const t = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
@@ -410,7 +426,7 @@ window.addEventListener("load", () => {
         const now = performance.now();
         if (!canPlay() || now - lastReadingSweep < 200) return;
         lastReadingSweep = now;
-        const levelBoost = 10 ** (4 / 20);
+        const levelBoost = 10 ** (3.5 / 20);
         const from = 850 + progress * 260;
         voice({
           buffer: airBuf, loop: true, filter: { type: "bandpass", q: 1.1 },
@@ -962,22 +978,14 @@ window.addEventListener("load", () => {
         const nextIsSingleSwap = (beat + 1) % 4 !== 0 && choreography[moveIndex].length === 1;
         timer = setTimeout(runStackBeat, nextIsSingleSwap ? singleSwitchDelay : sequenceDelay);
       };
-      const startStack = () => {
-        reserve.removeEventListener("load", startStack);
-        reserve.removeEventListener("error", startStack);
-        runStackBeat();
-      };
-      const firstSwitch = setTimeout(() => {
-        if (reserve.complete) startStack();
-        else {
-          reserve.addEventListener("load", startStack);
-          reserve.addEventListener("error", startStack);
-        }
-      }, firstSwitchDelay);
+      let disposed = false;
+      Promise.all(assets.map(image => image.decode()))
+        .then(() => {
+          if (!disposed) timer = setTimeout(runStackBeat, firstSwitchDelay);
+        })
+        .catch(() => {}); // Leave the gallery still if an image fails.
       cleanups.push(() => {
-        clearTimeout(firstSwitch);
-        reserve.removeEventListener("load", startStack);
-        reserve.removeEventListener("error", startStack);
+        disposed = true;
         clearTimeout(timer);
         clearTimeout(panHold);
         cameraTween?.kill();
