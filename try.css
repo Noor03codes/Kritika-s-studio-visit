@@ -238,6 +238,10 @@ body{
 }
 
 @media (max-width:767px){
+  :root{
+    --paper-tex:url("paper3-mobile.webp");
+  }
+
   #header-left{
     top:calc(71.4286vw - 1em - (1.8rem - var(--header-gap)));
     bottom:auto;
@@ -253,6 +257,10 @@ body{
   width:100%;
   aspect-ratio:7 / 5;
   perspective:3200px;
+}
+
+html.is-loading-hero{
+  --paper-tex:none;
 }
 
 .cuboid-pivot{
