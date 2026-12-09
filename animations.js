@@ -182,6 +182,7 @@ window.addEventListener("load", () => {
     let previewRequested = false;
     let lastInteraction = -Infinity;
     let lastStep = -Infinity;
+    let lastReadingSweep = -Infinity;
     let noteStep = 0;
 
     const focused = () => !document.hidden && document.hasFocus();
@@ -382,19 +383,22 @@ window.addEventListener("load", () => {
           attack: 0.052, gain: 0.028, duration: 0.260,
         });
       }),
-      playReadingSweep: oncePerSweep((progress, forward) => {
+      playReadingSweep(progress, forward) {
+        const now = performance.now();
+        if (!canPlay() || now - lastReadingSweep < 200) return;
+        lastReadingSweep = now;
         const from = 850 + progress * 260;
         voice({
           buffer: airBuf, loop: true, filter: { type: "bandpass", q: 1.1 },
           from, to: from * (forward ? 1.3 : 0.78), sweep: 0.195,
-          attack: 0.040, gain: 0.067, duration: 0.250,
+          attack: 0.040, gain: 0.075, duration: 0.250,
         });
         const tone = 293.66 + progress * 36;
         voice({
           from: tone, to: tone * (forward ? 1.045 : 0.96), sweep: 0.185,
-          attack: 0.050, gain: 0.023, duration: 0.245,
+          attack: 0.050, gain: 0.026, duration: 0.245,
         });
-      }),
+      },
       playMusicalTextStep(p) {
         const now = performance.now();
         if (!canPlay() || now - lastStep < 52) return;
@@ -590,7 +594,7 @@ window.addEventListener("load", () => {
         });
 
         let activeTerm;
-        let lastCount = 0;
+        let lastProgress;
         let settleCall;
         const paint = ({ progress }, audible) => {
           const phase = progress * sweeps.length;
@@ -607,15 +611,14 @@ window.addEventListener("load", () => {
               });
             }
             activeTerm = next?.term;
-            lastCount = 0;
           }
           if (next) {
             activeTerm.paint(next.count);
-            if (audible && next.count !== lastCount) {
-              studioAudio.playReadingSweep(next.count / (activeTerm.end - activeTerm.start), next.count > lastCount);
+            if (audible && progress !== lastProgress) {
+              studioAudio.playReadingSweep(next.count / (activeTerm.end - activeTerm.start), progress > (lastProgress ?? 0));
             }
-            lastCount = next.count;
           }
+          lastProgress = progress;
         };
         const sweepTrigger = ScrollTrigger.create({
           trigger: readingSection,
@@ -653,6 +656,9 @@ window.addEventListener("load", () => {
       const swapSpring = { stiffness: 90, damping: 13, mass: 1.15 };
       const handoffSpring = { stiffness: 82, damping: 21, mass: 1.25 };
       const choreography = [[0], [0, 2], [0, 3], [1], [1, 3], [1, 2], [2], [0, 2], [0, 3], [3], [1, 3], [1, 2]];
+      const firstSwitchDelay = 650;
+      const singleSwitchDelay = 1550;
+      const sequenceDelay = 1900;
       const springs = new Set();
       const clamp = gsap.utils.clamp(0, 1);
       let reserveIndex = 4;
@@ -911,7 +917,7 @@ window.addEventListener("load", () => {
           cell.removeEventListener("pointerleave", leave);
         });
       });
-      const timer = setInterval(() => {
+      const advanceStack = () => {
         if (mode !== "grid") return;
         beat++;
         if (beat % 4 === 0) {
@@ -925,9 +931,30 @@ window.addEventListener("load", () => {
           swap(choreography[moveIndex]);
           moveIndex = (moveIndex + 1) % choreography.length;
         }
-      }, 1900);
+      };
+      let timer;
+      const runStackBeat = () => {
+        advanceStack();
+        const nextIsSingleSwap = (beat + 1) % 4 !== 0 && choreography[moveIndex].length === 1;
+        timer = setTimeout(runStackBeat, nextIsSingleSwap ? singleSwitchDelay : sequenceDelay);
+      };
+      const startStack = () => {
+        reserve.removeEventListener("load", startStack);
+        reserve.removeEventListener("error", startStack);
+        runStackBeat();
+      };
+      const firstSwitch = setTimeout(() => {
+        if (reserve.complete) startStack();
+        else {
+          reserve.addEventListener("load", startStack);
+          reserve.addEventListener("error", startStack);
+        }
+      }, firstSwitchDelay);
       cleanups.push(() => {
-        clearInterval(timer);
+        clearTimeout(firstSwitch);
+        reserve.removeEventListener("load", startStack);
+        reserve.removeEventListener("error", startStack);
+        clearTimeout(timer);
         clearTimeout(panHold);
         cameraTween?.kill();
         springs.forEach(spring => spring.cancel());
