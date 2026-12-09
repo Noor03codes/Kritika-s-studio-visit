@@ -33,6 +33,17 @@
   const faceRight = heroPivot && heroPivot.querySelector('.face-right');
   const faceBack  = heroPivot && heroPivot.querySelector('.face-back');
   const caps = [...document.querySelectorAll('.cap-1, .cap-2, .cap-3')]; /* DOM order = cap-1, cap-2, cap-3 */
+  const heroImages = [...document.querySelectorAll('.cuboid-pivot img')];
+  const heroDecoded = Promise.allSettled(heroImages.map((image) => image.decode()));
+
+  heroDecoded.then(() => {
+    // Give the cuboid its first animated frame before requesting decorative assets.
+    setTimeout(() => {
+      document.documentElement.classList.remove('is-loading-hero');
+      const reserve = document.querySelector('.stack-wrapper img[data-src]');
+      if (reserve) reserve.src = reserve.dataset.src;
+    }, 150);
+  });
 
   if (heroClip && heroPivot && faceFront && faceRight && faceBack && typeof heroPivot.animate === 'function') {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,17 +122,12 @@
 
     applyMotion();
 
-    faceFront.querySelector('img').decode()
-      .then(() => Promise.all([...heroPivot.querySelectorAll('img[data-src]')].map((image) => {
-        image.src = image.dataset.src;
-        return image.decode();
-      })))
-      .then(() => {
-        imagesReady = true;
-        document.documentElement.classList.add('is-hero-ready');
-        syncGeometry();
-      })
-      .catch(() => {}); // Keep the front face still if an image fails.
+    heroDecoded.then((results) => {
+      if (results.some(({ status }) => status === 'rejected')) return;
+      imagesReady = true;
+      document.documentElement.classList.add('is-hero-ready');
+      syncGeometry();
+    });
 
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => {
@@ -979,7 +985,13 @@ window.addEventListener("load", () => {
         timer = setTimeout(runStackBeat, nextIsSingleSwap ? singleSwitchDelay : sequenceDelay);
       };
       let disposed = false;
-      Promise.all(assets.map(image => image.decode()))
+      const reserveReady = reserve.getAttribute("src")
+        ? reserve.decode()
+        : new Promise((resolve, reject) => {
+          listen(reserve, "load", () => reserve.decode().then(resolve, reject));
+          listen(reserve, "error", reject);
+        });
+      Promise.all([...assets.slice(0, -1).map(image => image.decode()), reserveReady])
         .then(() => {
           if (!disposed) timer = setTimeout(runStackBeat, firstSwitchDelay);
         })
