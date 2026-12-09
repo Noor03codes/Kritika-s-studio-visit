@@ -1,6 +1,29 @@
 (() => {
   'use strict';
 
+  document.querySelectorAll('.header-subtitle, .closeup-text').forEach((target) => {
+    let releaseTimer;
+
+    target.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch' && event.isPrimary) {
+        clearTimeout(releaseTimer);
+        target.classList.add('is-touch-pressed');
+      }
+    });
+
+    const clearPress = (event) => {
+      if (event.pointerType === 'touch' && event.isPrimary) {
+        if (event.type === 'pointercancel') {
+          target.classList.remove('is-touch-pressed');
+        } else {
+          releaseTimer = setTimeout(() => target.classList.remove('is-touch-pressed'), 300);
+        }
+      }
+    };
+    target.addEventListener('pointerup', clearPress);
+    target.addEventListener('pointercancel', clearPress);
+  });
+
   /* [ARCH 1] Zero-flicker 5:4 cuboid controller.
      Cuboid + 3 captions run on ONE shared clock: same duration, easing,
      startTime, and the same observer / visibility / reduced-motion lifecycle. */
@@ -387,16 +410,17 @@ window.addEventListener("load", () => {
         const now = performance.now();
         if (!canPlay() || now - lastReadingSweep < 200) return;
         lastReadingSweep = now;
+        const levelBoost = 10 ** (4 / 20);
         const from = 850 + progress * 260;
         voice({
           buffer: airBuf, loop: true, filter: { type: "bandpass", q: 1.1 },
           from, to: from * (forward ? 1.3 : 0.78), sweep: 0.195,
-          attack: 0.040, gain: 0.075, duration: 0.250,
+          attack: 0.040, gain: 0.075 * levelBoost, duration: 0.250,
         });
         const tone = 293.66 + progress * 36;
         voice({
           from: tone, to: tone * (forward ? 1.045 : 0.96), sweep: 0.185,
-          attack: 0.050, gain: 0.026, duration: 0.245,
+          attack: 0.050, gain: 0.026 * levelBoost, duration: 0.245,
         });
       },
       playMusicalTextStep(p) {
