@@ -721,14 +721,19 @@ body{
 }
 
 .closeup-text{
-  transition:background-color .32s ease-in-out;
+  transition:background-color .4s ease-in-out;
 }
 
-.closeup-text:hover,
-.closeup-text:active{
+.closeup-text:active,
+.closeup-text.is-touch-pressed{
   background-color:var(--blue);
 }
 
+@media (any-hover:hover){
+  .closeup-text:hover{
+    background-color:var(--blue);
+  }
+}
 
 .closeup-credits{
   position:relative;
@@ -1090,26 +1095,29 @@ html.js-gsap .g4-unified-img{
 }
 
 .header-subtitle{
-  --subtitle-highlight-shadow:none;
-  transition:background-color .32s, box-shadow .32s, color .32s;
+  transition:background-color .4s, box-shadow .4s, color .4s;
 }
 
-.header-subtitle:hover,
-.header-subtitle:active{
+.header-subtitle:active,
+.header-subtitle.is-touch-pressed{
   background-color:var(--ink);
-  box-shadow:var(--subtitle-highlight-shadow);
+  box-shadow:0 0 0 .4em var(--ink);
   color:var(--paper);
-  mix-blend-mode:normal;
+  filter:url(#ink-bleed) saturate(1.14) contrast(1.06);
 }
 
+@media (any-hover:hover){
+  .header-subtitle:hover{
+    background-color:var(--ink);
+    box-shadow:0 0 0 .4em var(--ink);
+    color:var(--paper);
+    filter:url(#ink-bleed) saturate(1.14) contrast(1.06);
+  }
+}
 
 
 
 @media (min-width:768px){
-  .header-subtitle{
-    --subtitle-highlight-shadow:0 0 0 .4em var(--ink);
-  }
-
   #detail span{
     transition:background-color .32s, box-shadow .32s, color .32s;
   }
@@ -1121,18 +1129,10 @@ html.js-gsap .g4-unified-img{
   }
 }
 
-@media (width < 1025px){
-  .header-subtitle:hover,
-  .header-subtitle:active{
-    filter:none;
-  }
-}
-
 @keyframes subtitle-load-flash{
   24%, 72%{
     background-color:var(--ink);
     color:var(--paper);
-    filter:none;
   }
 }
 
