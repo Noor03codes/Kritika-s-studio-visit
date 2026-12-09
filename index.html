@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+       <link rel="preload" as="image" imagesrcset="work-her-800.webp 800w, work-her-1280.webp 1280w"
+          imagesizes="(max-width: 767px) 100vw, 40vw" fetchpriority="high">
+    <script>document.documentElement.classList.add('is-loading-hero');</script>
     <title>Studio Visit 01: Kritika Goel</title>
+
     <meta name="description" content="Field Log 01: Archival documentation of Kritika Goel’s contemporary practice in New Delhi, examining material autonomy across painting, and new media.">
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,400&amp;display=swap">
@@ -79,16 +83,22 @@
     </header>
 
        <section class="main-image">
-        <div class="clipping-container1">
+       <div class="clipping-container1">
             <div class="cuboid-pivot">
                 <figure class="hero-face face-front">
-                    <img class="image1" src="work-her.jpeg" alt="Kritika in studio" fetchpriority="high" decoding="async">
+                    <img class="image1" src="work-her-1280.webp"
+                         srcset="work-her-800.webp 800w, work-her-1280.webp 1280w"
+                         sizes="(max-width: 767px) 100vw, 40vw"
+                         alt="Kritika in studio" fetchpriority="high" decoding="async">
                 </figure>
                 <figure class="hero-face face-right">
-                    <img class="image1" data-src="plant-work.jpeg" alt="Kritika in studio, second view" fetchpriority="low" decoding="async">
+                    <img class="image1" src="plant-work.jpeg" alt="Kritika in studio, second view" decoding="async">
                 </figure>
                 <figure class="hero-face face-back">
-                    <img class="image1" data-src="table.webp" alt="Kritika working on painting in studio" fetchpriority="low" decoding="async">
+                    <img class="image1" src="table.webp"
+                         srcset="table-960.webp 960w, table.webp 1800w"
+                         sizes="(max-width: 767px) 100vw, 40vw"
+                         alt="Kritika working on painting in studio" decoding="async">
                 </figure>
             </div>
         </div>
@@ -138,19 +148,19 @@
             <div class="stack-wrapper is-grid4">
                 <div class="g4-grid">
                     <button type="button" class="g4-cell card-1" aria-label="Show Studio image 5" disabled>
-                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-1" src="sideview-compt.jpeg" alt="Studio image 5" loading="lazy" decoding="async"></span>
+                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-1" src="sideview-compt.jpeg" alt="Studio image 5" loading="lazy" fetchpriority="low" decoding="async"></span>
                     </button>
                     <button type="button" class="g4-cell card-5" aria-label="Show Studio image 4" disabled>
-                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-5" src="kritika-profile1.jpg" alt="Studio image 4" loading="lazy" decoding="async"></span>
+                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-5" src="kritika-profile1.jpg" alt="Studio image 4" loading="lazy" fetchpriority="low" decoding="async"></span>
                     </button>
                     <button type="button" class="g4-cell card-2" aria-label="Show Studio image 1" disabled>
-                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-2" src="sketchbook.jpg" alt="Studio image 1" loading="lazy" decoding="async"></span>
+                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-2" src="sketchbook.jpg" alt="Studio image 1" loading="lazy" fetchpriority="low" decoding="async"></span>
                     </button>
                     <button type="button" class="g4-cell card-4" aria-label="Show Studio image 2" disabled>
-                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-4" src="pin-blanket.jpeg" alt="Studio image 2" loading="lazy" decoding="async"></span>
+                        <span class="g4-card-3d"><img class="g4-slide" data-details="slide-4" src="pin-blanket.webp" alt="Studio image 2" loading="lazy" fetchpriority="low" decoding="async"></span>
                     </button>
                 </div>
-                <img class="g4-slide" src="closeup.jpg" alt="Artwork closeup" data-details="slide-3" fetchpriority="low" decoding="async" hidden>
+                <img class="g4-slide" data-src="closeup.jpg" alt="Artwork closeup" data-details="slide-3" fetchpriority="low" decoding="async" hidden>
             </div>
 
             <div class="art-info-row">
@@ -200,7 +210,7 @@
 
     <section class="box-closeup">
         <div class="closeup-container">
-            <img src="closeup.jpg" alt="Artwork closeup" loading="lazy" decoding="async" data-cursor="glare">
+            <img src="closeup.jpg" alt="Artwork closeup" loading="lazy" fetchpriority="low" decoding="async" data-cursor="glare">
         </div>
 
         <div class="closeup-text">
@@ -217,7 +227,7 @@
     </section>
 
 </div>
-
+    
 <button class="studio-sound" type="button" aria-label="Page audio" title="Page audio" aria-pressed="true" data-audio-pending hidden>
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9h4l5-4v14l-5-4H4z"/>
